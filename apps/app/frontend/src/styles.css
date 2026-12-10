@@ -15,18 +15,46 @@
   --ring: #0e172a;
   --radius: 0.5rem;
   color-scheme: light;
+  /* Markdown viewer palette. Each variable has one role (text or
+     background), so an extension that inverts by role cannot turn both
+     the page and the paragraph the same washed-out color. */
+  --md-bg: #eceff4;
+  --md-fg: #2e3440;
+  --md-muted: #4c566a;
+  --md-line: #d8dee9;
+  --md-surface: #d8dee9;
+  --md-code-bg: #2e3440;
+  --md-code-fg: #d8dee9;
+  --md-link: #5e81ac;
+  --md-accent: #88c0d0;
+  --md-chrome-bg: #2e3440;
+  --md-chrome-fg: #eceff4;
+  --md-chrome-muted: #d8dee9;
+  --md-chrome-hover: #3b4252;
+  --md-toc-bg: #3b4252;
+  --md-toc-fg: #d8dee9;
+  --md-toc-title: #eceff4;
+  --md-toc-hover-bg: #4c566a;
+  --md-toc-hover-fg: #88c0d0;
+  --md-mark-bg: #ebcb8b;
+  --md-mark-fg: #2e3440;
+  --md-kbd-border: #4c566a;
+  --md-note: #5e81ac;
+  --md-tip: #4c7a3f;
+  --md-important: #8f5c7c;
+  --md-warning: #b3572f;
+  --md-caution: #a13f48;
 }
 
 * {
   box-sizing: border-box;
 }
 
-/* This app is light-only (no prefers-color-scheme handling anywhere).
-   Without an explicit color-scheme + background, browser/extension "force
-   dark" heuristics repaint <html> as dark while it stays unstyled here,
-   leaving a white flash wherever content is shorter than the viewport. */
+/* Background and text are both set. Chrome's auto dark theme otherwise
+   leaves this background white and paints the unset text color white too. */
 html {
-  background: var(--background);
+  background-color: var(--background);
+  color: var(--foreground);
   color-scheme: light;
 }
 
@@ -702,14 +730,10 @@ textarea {
 }
 
 .md-viewer {
-  --nord0: #2e3440;
-  --nord1: #3b4252;
-  --nord3: #4c566a;
-  --nord4: #d8dee9;
-  --nord6: #eceff4;
-  --nord8: #88c0d0;
   min-height: 100vh;
-  background: var(--nord6);
+  color-scheme: light;
+  background-color: var(--md-bg);
+  color: var(--md-fg);
 }
 
 .md-viewer.slide-mode {
@@ -726,8 +750,8 @@ textarea {
   align-items: center;
   gap: 1rem;
   padding: 0.625rem 1.25rem;
-  background: var(--nord0);
-  color: var(--nord6);
+  background-color: var(--md-chrome-bg);
+  color: var(--md-chrome-fg);
   transform: translateY(-100%);
   transition: transform 0.2s ease;
 }
@@ -737,11 +761,12 @@ textarea {
 }
 
 .md-menubar button.ghost {
-  color: var(--nord6);
+  background-color: transparent;
+  color: var(--md-chrome-fg);
 }
 
 .md-menubar button.ghost:hover {
-  background: var(--nord1);
+  background-color: var(--md-chrome-hover);
 }
 
 .md-menubar-title {
@@ -765,7 +790,7 @@ textarea {
 /* .hint defaults to --muted-foreground, which is unreadable on the dark
    menubar background - keep it light there. */
 .md-menubar .hint {
-  color: var(--nord4);
+  color: var(--md-chrome-muted);
 }
 
 /* Below ~480px, collapse the "☰ 目次" button to icon-only (a bare hamburger
@@ -806,8 +831,8 @@ textarea {
   z-index: 25;
   width: 18rem;
   max-width: 80vw;
-  background: var(--nord1);
-  color: var(--nord4);
+  background-color: var(--md-toc-bg);
+  color: var(--md-toc-fg);
   padding: 3.5rem 1rem 1rem;
   overflow-y: auto;
   transform: translateX(-100%);
@@ -821,7 +846,7 @@ textarea {
 .md-toc-title {
   font-weight: 600;
   margin-bottom: 0.75rem;
-  color: var(--nord6);
+  color: var(--md-toc-title);
 }
 
 .md-toc-panel ul {
@@ -833,15 +858,15 @@ textarea {
 .md-toc-panel li a {
   display: block;
   padding: 0.375rem 0.5rem;
-  color: var(--nord4);
+  color: var(--md-toc-fg);
   text-decoration: none;
   border-radius: 0.25rem;
   font-size: 0.875rem;
 }
 
 .md-toc-panel li a:hover {
-  background: var(--nord3);
-  color: var(--nord8);
+  background-color: var(--md-toc-hover-bg);
+  color: var(--md-toc-hover-fg);
 }
 
 .md-toc-panel li.toc-level-2 a {
@@ -860,15 +885,33 @@ textarea {
   max-width: 48rem;
   margin: 0 auto;
   padding: 5rem 1.5rem 4rem;
-  color: var(--nord0);
+  background-color: var(--md-bg);
+  color: var(--md-fg);
   font-size: 1rem;
   line-height: 1.7;
+}
+
+/* Paragraphs set both colors. Color alone, on a transparent box, is what
+   forced-dark and Dark Reader turn light while the page ground stays light. */
+.md-content p {
+  background-color: var(--md-bg);
+  color: var(--md-fg);
+}
+
+.md-content blockquote p,
+.md-content .md-alert p,
+.md-content .md-admonition p,
+.md-content .footnotes p,
+.md-content td p,
+.md-content th p {
+  background-color: transparent;
+  color: inherit;
 }
 
 .md-frontmatter {
   margin-bottom: 2rem;
   padding-bottom: 1.25rem;
-  border-bottom: 1px solid var(--nord4);
+  border-bottom: 1px solid var(--md-line);
   font-size: 0.875rem;
 }
 
@@ -881,7 +924,7 @@ textarea {
 
 .md-frontmatter-key {
   flex: 0 0 7rem;
-  color: var(--nord3);
+  color: var(--md-muted);
 }
 
 .md-frontmatter-values {
@@ -891,8 +934,8 @@ textarea {
 }
 
 .md-frontmatter-chip {
-  background: var(--nord4);
-  color: var(--nord0);
+  background-color: var(--md-surface);
+  color: var(--md-fg);
   border-radius: 0.25rem;
   padding: 0.0625rem 0.5rem;
 }
@@ -903,7 +946,7 @@ textarea {
 .md-content h4,
 .md-content h5,
 .md-content h6 {
-  color: var(--nord0);
+  color: var(--md-fg);
   scroll-margin-top: 4.5rem;
   font-weight: 650;
   letter-spacing: -0.01em;
@@ -911,31 +954,31 @@ textarea {
 
 .md-content h1 {
   padding-bottom: 0.4em;
-  border-bottom: 1px solid var(--nord4);
+  border-bottom: 1px solid var(--md-line);
 }
 
 .md-content h2 {
   padding-bottom: 0.3em;
-  border-bottom: 1px solid var(--nord4);
+  border-bottom: 1px solid var(--md-line);
 }
 
 .md-content blockquote {
   margin: 1rem 0;
   padding: 0.6em 1.2em;
-  border-left: 3px solid var(--nord8);
-  background: var(--nord4);
+  border-left: 3px solid var(--md-accent);
+  background-color: var(--md-surface);
   border-radius: 0 8px 8px 0;
-  color: var(--nord3);
+  color: var(--md-muted);
 }
 
 .md-content hr {
   border: none;
-  border-top: 1px solid var(--nord4);
+  border-top: 1px solid var(--md-line);
   margin: 2.25rem 0;
 }
 
 .md-content a {
-  color: #5e81ac;
+  color: var(--md-link);
   text-underline-offset: 0.15em;
 }
 
@@ -945,8 +988,8 @@ textarea {
 }
 
 .md-content :not(pre) > code {
-  background: var(--nord4);
-  color: var(--nord3);
+  background-color: var(--md-surface);
+  color: var(--md-muted);
   padding: 0.15em 0.4em;
   border-radius: 5px;
   font-size: 0.88em;
@@ -956,23 +999,23 @@ textarea {
   margin: 1.25rem 0;
   border-radius: 10px;
   overflow: auto;
-  background: var(--nord0);
+  background-color: var(--md-code-bg);
+  color: var(--md-code-fg);
 }
 
 .md-content pre code {
   display: block;
   padding: 1em 1.1em;
-  background: transparent;
+  background-color: transparent;
   border-radius: 0;
   font-size: 0.875em;
 }
 
-/* highlight.js's nord.css theme (imported above) colors .hljs itself; this
-   is only for the plain <pre><code> fallback for languages hljs doesn't
-   know, which would otherwise inherit .md-content's dark-on-dark text
-   color against this block's dark background. */
+/* highlight.js's nord.css theme (imported above) colors .hljs itself.
+   Unknown languages have no .hljs, so repeat the code foreground here
+   rather than inheriting the article text onto this dark block. */
 .md-content pre code:not(.hljs) {
-  color: var(--nord4);
+  color: var(--md-code-fg);
 }
 
 /* --- Task lists --- */
@@ -986,7 +1029,7 @@ textarea {
   margin-right: 0.5em;
   width: 1em;
   height: 1em;
-  accent-color: var(--nord8);
+  accent-color: var(--md-accent);
   vertical-align: middle;
   position: relative;
   top: -0.05em;
@@ -998,7 +1041,7 @@ textarea {
   overflow-x: auto;
   margin: 1.25rem 0;
   border-radius: 8px;
-  border: 1px solid var(--nord4);
+  border: 1px solid var(--md-line);
 }
 
 .md-content table {
@@ -1009,8 +1052,10 @@ textarea {
 
 .md-content th,
 .md-content td {
-  border-bottom: 1px solid var(--nord4);
-  border-right: 1px solid var(--nord4);
+  border-bottom: 1px solid var(--md-line);
+  border-right: 1px solid var(--md-line);
+  background-color: transparent;
+  color: var(--md-fg);
   padding: 0.55em 0.9em;
   text-align: left;
 }
@@ -1025,7 +1070,8 @@ textarea {
 }
 
 .md-content thead th {
-  background: var(--nord4);
+  background-color: var(--md-surface);
+  color: var(--md-fg);
 }
 
 /* --- Footnotes (markdown-it-footnote) --- */
@@ -1037,9 +1083,9 @@ textarea {
 .md-content .footnotes {
   margin-top: 2.5rem;
   padding-top: 1rem;
-  border-top: 1px solid var(--nord4);
+  border-top: 1px solid var(--md-line);
   font-size: 0.875rem;
-  color: var(--nord3);
+  color: var(--md-muted);
 }
 
 .md-content .footnotes-list {
@@ -1051,16 +1097,17 @@ textarea {
 .md-content .md-alert {
   margin: 1.25rem 0;
   padding: 0.75rem 1rem;
-  border-left: 4px solid var(--nord8);
+  border-left: 4px solid var(--md-accent);
   border-radius: 0 8px 8px 0;
-  background: color-mix(in srgb, var(--nord8) 10%, transparent);
+  background-color: color-mix(in srgb, var(--md-accent) 10%, transparent);
+  color: var(--md-fg);
 }
 
-.md-content .md-alert-title {
+.md-content .md-alert .md-alert-title {
   margin: 0 0 0.35rem;
   font-weight: 700;
   font-size: 0.85rem;
-  color: #5e81ac;
+  color: var(--md-note);
 }
 
 .md-content .md-alert p:last-child {
@@ -1072,7 +1119,7 @@ textarea {
   background: color-mix(in srgb, #a3be8c 12%, transparent);
 }
 .md-content .md-alert-tip .md-alert-title {
-  color: #4c7a3f;
+  color: var(--md-tip);
 }
 
 .md-content .md-alert-important {
@@ -1080,7 +1127,7 @@ textarea {
   background: color-mix(in srgb, #b48ead 12%, transparent);
 }
 .md-content .md-alert-important .md-alert-title {
-  color: #8f5c7c;
+  color: var(--md-important);
 }
 
 .md-content .md-alert-warning {
@@ -1088,7 +1135,7 @@ textarea {
   background: color-mix(in srgb, #d08770 12%, transparent);
 }
 .md-content .md-alert-warning .md-alert-title {
-  color: #b3572f;
+  color: var(--md-warning);
 }
 
 .md-content .md-alert-caution {
@@ -1096,7 +1143,7 @@ textarea {
   background: color-mix(in srgb, #bf616a 12%, transparent);
 }
 .md-content .md-alert-caution .md-alert-title {
-  color: #a13f48;
+  color: var(--md-caution);
 }
 
 /* --- mkdocs admonitions (`!!! type "title"`) --- */
@@ -1104,17 +1151,18 @@ textarea {
 .md-content .md-admonition {
   margin: 1.25rem 0;
   padding: 0.85rem 1rem 1rem;
-  border: 1px solid var(--nord4);
-  border-left: 4px solid var(--nord8);
+  border: 1px solid var(--md-line);
+  border-left: 4px solid var(--md-accent);
   border-radius: 8px;
-  background: color-mix(in srgb, var(--nord8) 6%, transparent);
+  background-color: color-mix(in srgb, var(--md-accent) 6%, transparent);
+  color: var(--md-fg);
 }
 
-.md-content .md-admonition-title {
+.md-content .md-admonition .md-admonition-title {
   margin: 0 0 0.5rem;
   font-weight: 700;
   font-size: 0.85rem;
-  color: #5e81ac;
+  color: var(--md-note);
 }
 
 .md-content .md-admonition > :last-child {
@@ -1131,7 +1179,7 @@ textarea {
 .md-content .md-admonition-tip .md-admonition-title,
 .md-content .md-admonition-success .md-admonition-title,
 .md-content .md-admonition-example .md-admonition-title {
-  color: #4c7a3f;
+  color: var(--md-tip);
 }
 
 .md-content .md-admonition-warning,
@@ -1142,7 +1190,7 @@ textarea {
 }
 .md-content .md-admonition-warning .md-admonition-title,
 .md-content .md-admonition-caution .md-admonition-title {
-  color: #b3572f;
+  color: var(--md-warning);
 }
 
 .md-content .md-admonition-danger,
@@ -1155,7 +1203,7 @@ textarea {
 .md-content .md-admonition-danger .md-admonition-title,
 .md-content .md-admonition-failure .md-admonition-title,
 .md-content .md-admonition-bug .md-admonition-title {
-  color: #a13f48;
+  color: var(--md-caution);
 }
 
 .md-content .md-admonition-question,
@@ -1170,14 +1218,14 @@ textarea {
 .md-content .md-admonition-quote .md-admonition-title,
 .md-content .md-admonition-abstract .md-admonition-title,
 .md-content .md-admonition-info .md-admonition-title {
-  color: #8f5c7c;
+  color: var(--md-important);
 }
 
 /* --- ==highlight== / ++kbd++ --- */
 
 .md-content mark {
-  background: #ebcb8b;
-  color: var(--nord0);
+  background-color: var(--md-mark-bg);
+  color: var(--md-mark-fg);
   padding: 0.05em 0.2em;
   border-radius: 3px;
 }
@@ -1187,11 +1235,11 @@ textarea {
   padding: 0.1em 0.5em;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.85em;
-  border: 1px solid var(--nord3);
+  border: 1px solid var(--md-kbd-border);
   border-bottom-width: 2px;
   border-radius: 5px;
-  background: var(--nord4);
-  color: var(--nord0);
+  background-color: var(--md-surface);
+  color: var(--md-fg);
 }
 
 /* --- ```mermaid --- */
@@ -1200,13 +1248,15 @@ textarea {
   display: block;
   margin: 1.25rem 0;
   padding: 1.25rem;
-  background: #fff;
+  /* Mermaid draws its SVG for a light plate. Keep that plate's ground and
+     text paired, in both schemes, so the picture does not inherit the page. */
+  background-color: #ffffff;
+  color: #2e3440;
   border-radius: 10px;
   overflow-x: auto;
   white-space: pre;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  color: var(--nord0);
-  border: 1px solid var(--nord4);
+  border: 1px solid var(--md-line);
 }
 
 .md-content .md-mermaid.md-mermaid-rendered {
