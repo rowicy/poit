@@ -1273,6 +1273,47 @@ textarea {
   white-space: pre-wrap;
 }
 
+/* Nord night: polar-night ground, snow-storm text, frost links.
+   Code stays on polar night with a hairline so the fence still reads
+   as a block. The shell outside a markdown page stays light. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --md-bg: #2e3440;
+    --md-fg: #eceff4;
+    --md-muted: #d8dee9;
+    --md-line: #4c566a;
+    --md-surface: #3b4252;
+    --md-link: #88c0d0;
+    --md-accent: #88c0d0;
+    --md-chrome-bg: #242933;
+    --md-chrome-hover: #3b4252;
+    --md-toc-bg: #242933;
+    --md-toc-hover-bg: #3b4252;
+    --md-toc-hover-fg: #88c0d0;
+    --md-kbd-border: #d8dee9;
+    --md-note: #88c0d0;
+    --md-tip: #a3be8c;
+    --md-important: #b48ead;
+    --md-warning: #d08770;
+    --md-caution: #bf616a;
+  }
+
+  html:has(.md-viewer),
+  body:has(.md-viewer) {
+    background-color: var(--md-bg);
+    color: var(--md-fg);
+    color-scheme: dark;
+  }
+
+  .md-viewer {
+    color-scheme: dark;
+  }
+
+  .md-content pre {
+    border: 1px solid var(--md-line);
+  }
+}
+
 .spinner-row {
   display: inline-flex;
   align-items: center;
