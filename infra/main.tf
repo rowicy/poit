@@ -1,8 +1,10 @@
 terraform {
   required_providers {
     cloudflare = {
-      source  = "cloudflare/cloudflare"
-      version = "~> 5.0"
+      source = "cloudflare/cloudflare"
+      # 5.24 cannot attach extra Worker modules. 5.25 adds
+      # cloudflare_workers_script.files, which is how suzume.wasm is uploaded.
+      version = "~> 5.25"
     }
   }
 
@@ -175,6 +177,17 @@ resource "cloudflare_workers_script" "app" {
   content_sha256      = filesha256("${path.module}/../apps/app/dist/index.js")
   compatibility_date  = "2026-08-01"
   compatibility_flags = ["nodejs_compat"]
+
+  # esbuild.worker.mjs leaves `import ... from "./suzume.wasm"` in dist/index.js
+  # and copies the module beside it. workerd resolves that import against this
+  # part name. The provider hashes content_file, so a wasm-only change still
+  # plans an update. Build with `pnpm --filter poit-app build` before apply.
+  files = {
+    "suzume.wasm" = {
+      content_file = "${path.module}/../apps/app/dist/suzume.wasm"
+      content_type = "application/wasm"
+    }
+  }
 
   assets = {
     directory = "${path.module}/../apps/app/public"

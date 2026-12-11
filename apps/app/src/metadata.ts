@@ -1,3 +1,4 @@
+import { frequentNounTitle } from "./keywords";
 import type { ArtifactMime } from "./mime";
 
 export interface ExtractedInfo {
@@ -13,7 +14,7 @@ export interface ExtractedInfo {
 // up to 3 UTF-8 bytes. See truncateForKvMetadata below (the real cap is the
 // JSON-encoded length, which is what KV measures).
 const EXCERPT_MAX_BYTES = 240;
-const TITLE_MAX_BYTES = 160;
+export const TITLE_MAX_BYTES = 160;
 
 /**
  * How many bytes `str` costs *inside a JSON string* - which is what KV
@@ -175,8 +176,9 @@ async function extractHtmlInfo(html: string): Promise<ExtractedInfo> {
 }
 
 /**
- * Anything else (txt): no title - the row falls back to the filename -
- * and the excerpt is the leading non-empty lines joined with spaces.
+ * Anything else (txt): no heading to use as a title. extractInfo then
+ * tries frequent nouns; if that also fails, the row falls back to the
+ * filename. The excerpt is the leading non-empty lines joined with spaces.
  */
 function extractTextInfo(content: string): ExtractedInfo {
   const bodyParts: string[] = [];
@@ -194,8 +196,20 @@ function extractTextInfo(content: string): ExtractedInfo {
   return { excerpt: truncateForKvMetadata(bodyParts.join(" "), EXCERPT_MAX_BYTES) || undefined };
 }
 
+function fitKeywordTitle(title: string): string | undefined {
+  const clipped = truncateForKvMetadata(title, TITLE_MAX_BYTES);
+  if (clipped === title) return title;
+  // A 160-byte cut can land in the middle of the last word.
+  const whole = clipped.replace(/\s+\S*$/u, "").trim();
+  return whole || undefined;
+}
+
 export async function extractInfo(mime: ArtifactMime, content: string): Promise<ExtractedInfo> {
-  if (mime === "md") return extractMarkdownInfo(content);
-  if (mime === "html") return extractHtmlInfo(content);
-  return extractTextInfo(content);
+  const info =
+    mime === "md" ? extractMarkdownInfo(content) : mime === "html" ? await extractHtmlInfo(content) : extractTextInfo(content);
+  if (!info.title) {
+    const keywords = await frequentNounTitle(mime, content);
+    if (keywords) info.title = fitKeywordTitle(keywords);
+  }
+  return info;
 }

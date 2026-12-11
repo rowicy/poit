@@ -11,7 +11,7 @@ export interface ArtifactMeta {
   owner: string;
   createdAt: string;
   expiresAt?: string;
-  /** First heading/<title> found in the content, if any. */
+  /** Heading or <title>, otherwise the top 3 frequent nouns, if any. */
   title?: string;
   /** Leading body text (tags/headings stripped), truncated. */
   excerpt?: string;

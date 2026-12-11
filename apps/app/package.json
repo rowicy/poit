@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "wrangler dev",
     "dev:frontend": "vite --config frontend/vite.config.ts",
-    "build": "esbuild src/index.ts --bundle --format=esm --outfile=dist/index.js",
+    "build": "node esbuild.worker.mjs",
     "build:wasm": "GOOS=js GOARCH=wasm go build -C wasm/filekind -o ../../frontend/public/wasm/filekind.wasm . && cp \"$(go env GOROOT)/lib/wasm/wasm_exec.js\" frontend/public/wasm/wasm_exec.js",
     "build:frontend": "pnpm build:wasm && vite build --config frontend/vite.config.ts",
     "typecheck": "tsc --noEmit",
@@ -28,5 +28,8 @@
     "vite-plugin-solid": "^2.11.0",
     "vitest": "^4.1.11",
     "wrangler": "^4.0.0"
+  },
+  "dependencies": {
+    "@libraz/suzume": "0.10.1"
   }
 }

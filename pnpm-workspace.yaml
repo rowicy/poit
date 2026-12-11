@@ -3,3 +3,5 @@ packages:
 allowBuilds:
   esbuild: true
   workerd: true
+patchedDependencies:
+  '@libraz/suzume@0.10.1': patches/@libraz__suzume@0.10.1.patch
