@@ -44,6 +44,11 @@
   --md-important: #8f5c7c;
   --md-warning: #b3572f;
   --md-caution: #a13f48;
+  /* Mermaid plate. Same hexes as MERMAID_LIGHT / MERMAID_DARK in mermaidTheme.ts. */
+  --md-mermaid-bg: #ffffff;
+  --md-mermaid-fg: #2e3440;
+  --md-mermaid-label-bg: #d8dee9;
+  --md-mermaid-border: #d8dee9;
 }
 
 * {
@@ -1248,15 +1253,17 @@ textarea {
   display: block;
   margin: 1.25rem 0;
   padding: 1.25rem;
-  /* Mermaid draws its SVG for a light plate. Keep that plate's ground and
-     text paired, in both schemes, so the picture does not inherit the page. */
-  background-color: #ffffff;
-  color: #2e3440;
+  /* Plate and ink are a pair, and they follow the scheme the SVG was drawn
+     for. `only` keeps Chrome auto-dark from inverting that SVG a second time. */
+  background-color: var(--md-mermaid-bg);
+  color: var(--md-mermaid-fg);
+  color-scheme: only light;
+  forced-color-adjust: none;
   border-radius: 10px;
   overflow-x: auto;
   white-space: pre;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  border: 1px solid var(--md-line);
+  border: 1px solid var(--md-mermaid-border);
 }
 
 .md-content .md-mermaid.md-mermaid-rendered {
@@ -1266,6 +1273,28 @@ textarea {
 
 .md-content .md-mermaid.md-mermaid-rendered svg {
   max-width: 100%;
+  background-color: var(--md-mermaid-bg);
+  color: var(--md-mermaid-fg);
+}
+
+/* .md-content p paints every paragraph with the article colors. Mermaid's
+   HTML labels are <p> inside foreignObject, so that rule was putting snow
+   text on a light edge chip and a light subgraph. These beat it. */
+.md-content .md-mermaid foreignObject,
+.md-content .md-mermaid foreignObject div,
+.md-content .md-mermaid foreignObject span,
+.md-content .md-mermaid foreignObject p {
+  color: var(--md-mermaid-fg);
+  background-color: transparent;
+}
+
+.md-content .md-mermaid .edgeLabel,
+.md-content .md-mermaid .edgeLabel div,
+.md-content .md-mermaid .edgeLabel span,
+.md-content .md-mermaid .edgeLabel p,
+.md-content .md-mermaid .labelBkg {
+  background-color: var(--md-mermaid-label-bg);
+  color: var(--md-mermaid-fg);
 }
 
 .md-content .md-mermaid.md-mermaid-error {
@@ -1296,6 +1325,14 @@ textarea {
     --md-important: #b48ead;
     --md-warning: #d08770;
     --md-caution: #bf616a;
+    --md-mermaid-bg: #2e3440;
+    --md-mermaid-fg: #eceff4;
+    --md-mermaid-label-bg: #3b4252;
+    --md-mermaid-border: #4c566a;
+  }
+
+  .md-content .md-mermaid {
+    color-scheme: only dark;
   }
 
   html:has(.md-viewer),

@@ -3,6 +3,14 @@ import footnote from "markdown-it-footnote";
 import taskLists from "markdown-it-task-lists";
 import { highlightCode } from "./highlight";
 import { applyMarkdownExtensions } from "./mdExtensions";
+import {
+  mermaidConfigFor,
+  readPreferredMermaidScheme,
+  rememberMermaidSource,
+  watchMermaidColorScheme,
+} from "./mermaidTheme";
+
+export { watchMermaidColorScheme };
 
 let md: MarkdownIt | null = null;
 
@@ -203,44 +211,41 @@ export function containsMermaid(raw: string): boolean {
   return /^ {0,3}`{3,}\s*mermaid\b/m.test(raw);
 }
 
-let mermaidInitialized = false;
+let mermaidRenderGeneration = 0;
 
-/** Replaces .md-mermaid placeholders (produced by the fence rule above) with rendered SVG. */
+/**
+ * Replaces .md-mermaid placeholders with SVG. Safe to call again when
+ * prefers-color-scheme flips: the fence body is kept on the element, and
+ * Mermaid is initialized for the scheme that is current at this call.
+ */
 export async function renderMermaidDiagrams(root: HTMLElement): Promise<void> {
-  const blocks = Array.from(root.querySelectorAll<HTMLElement>(".md-mermaid:not(.md-mermaid-rendered)"));
+  const blocks = Array.from(root.querySelectorAll<HTMLElement>(".md-mermaid"));
   if (blocks.length === 0) return;
 
+  const generation = ++mermaidRenderGeneration;
+  const scheme = readPreferredMermaidScheme();
   const { default: mermaid } = await import("mermaid");
-  if (!mermaidInitialized) {
-    // Mermaid has no built-in "nord" theme; approximate it via themeVariables
-    // to match the nord viewer chrome (.md-viewer's --nord* palette).
-    mermaid.initialize({
-      startOnLoad: false,
-      theme: "base",
-      themeVariables: {
-        background: "#eceff4",
-        primaryColor: "#88c0d0",
-        primaryTextColor: "#2e3440",
-        primaryBorderColor: "#4c566a",
-        lineColor: "#4c566a",
-        secondaryColor: "#d8dee9",
-        tertiaryColor: "#eceff4",
-      },
-      securityLevel: "strict",
-    });
-    mermaidInitialized = true;
-  }
+  if (generation !== mermaidRenderGeneration) return;
+
+  mermaid.initialize(mermaidConfigFor(scheme));
 
   let index = 0;
   for (const block of blocks) {
-    const source = block.textContent ?? "";
-    const id = `md-mermaid-${Date.now()}-${index}`;
+    if (generation !== mermaidRenderGeneration || !block.isConnected) return;
+    const source = rememberMermaidSource(block);
+    if (!source.trim()) continue;
+
+    const id = `md-mermaid-${scheme}-${Date.now()}-${index}`;
     index += 1;
+    block.classList.remove("md-mermaid-rendered", "md-mermaid-error");
     try {
       const { svg } = await mermaid.render(id, source);
+      if (generation !== mermaidRenderGeneration || !block.isConnected) return;
       block.innerHTML = svg;
       block.classList.add("md-mermaid-rendered");
+      block.dataset.mermaidScheme = scheme;
     } catch (err) {
+      if (generation !== mermaidRenderGeneration || !block.isConnected) return;
       block.textContent = `Mermaid の描画に失敗しました: ${(err as Error).message}`;
       block.classList.add("md-mermaid-error");
     }
