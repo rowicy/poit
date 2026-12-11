@@ -6,6 +6,13 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-08-01",
   "compatibility_flags": ["nodejs_compat"],
+  // Favicons live in frontend/public (committed) and Vite copies them into
+  // public/ at build time. Tests run before build:frontend, so point the
+  // assets binding at the source directory rather than the gitignored output.
+  "assets": {
+    "directory": "./frontend/public",
+    "binding": "ASSETS"
+  },
   "r2_buckets": [{ "binding": "ARTIFACTS", "bucket_name": "poit-artifacts-test" }],
   "kv_namespaces": [{ "binding": "METADATA", "id": "test-metadata" }],
   "vars": {
