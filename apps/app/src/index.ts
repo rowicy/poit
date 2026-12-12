@@ -385,8 +385,14 @@ export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
 
+    // run_worker_first is an allowlist (wrangler.jsonc, wrangler.test.jsonc,
+    // infra/main.tf): "/", "/index.html", "/api/*", "/artifact/*", "/assets/*".
+    // Anything else is asset-first and never reaches this handler: a real
+    // file is served as-is, and a miss is index.html.
     // /artifact/raw/<id> and /artifact/<id>/raw are aliases for the same
     // plain-text response; /artifact/<id>/json is the JSON envelope.
+    // GET /artifact/<id> (no /json or /raw) matches none of the branches
+    // below and falls through to env.ASSETS.fetch, the SPA document.
     const rawTextMatch =
       url.pathname.match(/^\/artifact\/raw\/([\w-]+)$/) ?? url.pathname.match(/^\/artifact\/([\w-]+)\/raw$/);
     if (rawTextMatch) {
