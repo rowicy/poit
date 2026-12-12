@@ -14,41 +14,21 @@
   --destructive-foreground: #ffffff;
   --ring: #0e172a;
   --radius: 0.5rem;
+  /* Authored colors are the light card. No prefers-color-scheme rule
+     switches them, so the OS dark theme leaves the page light. `light`
+     (without `only`) still lets a dark-mode extension recolor the paired
+     text and background colors below. */
   color-scheme: light;
-  /* Markdown viewer palette. Each variable has one role (text or
-     background), so an extension that inverts by role cannot turn both
-     the page and the paragraph the same washed-out color. */
+  /* Shared markdown colors. Each token is one role, and every surface
+     below sets color together with background-color. */
   --md-bg: #eceff4;
   --md-fg: #2e3440;
   --md-muted: #4c566a;
   --md-line: #d8dee9;
-  --md-surface: #d8dee9;
-  --md-code-bg: #2e3440;
-  --md-code-fg: #d8dee9;
   --md-link: #5e81ac;
   --md-accent: #88c0d0;
-  --md-chrome-bg: #2e3440;
-  --md-chrome-fg: #eceff4;
-  --md-chrome-muted: #d8dee9;
-  --md-chrome-hover: #3b4252;
-  --md-toc-bg: #3b4252;
-  --md-toc-fg: #d8dee9;
-  --md-toc-title: #eceff4;
-  --md-toc-hover-bg: #4c566a;
-  --md-toc-hover-fg: #88c0d0;
-  --md-mark-bg: #ebcb8b;
-  --md-mark-fg: #2e3440;
-  --md-kbd-border: #4c566a;
-  --md-note: #5e81ac;
-  --md-tip: #4c7a3f;
-  --md-important: #8f5c7c;
-  --md-warning: #b3572f;
-  --md-caution: #a13f48;
-  /* Mermaid plate. Same hexes as MERMAID_LIGHT / MERMAID_DARK in mermaidTheme.ts. */
-  --md-mermaid-bg: #ffffff;
-  --md-mermaid-fg: #2e3440;
-  --md-mermaid-label-bg: #d8dee9;
-  --md-mermaid-border: #d8dee9;
+  --md-chrome: #3b4252;
+  --md-mark: #ebcb8b;
 }
 
 * {
@@ -755,8 +735,8 @@ textarea {
   align-items: center;
   gap: 1rem;
   padding: 0.625rem 1.25rem;
-  background-color: var(--md-chrome-bg);
-  color: var(--md-chrome-fg);
+  background-color: var(--md-fg);
+  color: var(--md-bg);
   transform: translateY(-100%);
   transition: transform 0.2s ease;
 }
@@ -767,11 +747,11 @@ textarea {
 
 .md-menubar button.ghost {
   background-color: transparent;
-  color: var(--md-chrome-fg);
+  color: var(--md-bg);
 }
 
 .md-menubar button.ghost:hover {
-  background-color: var(--md-chrome-hover);
+  background-color: var(--md-chrome);
 }
 
 .md-menubar-title {
@@ -795,7 +775,7 @@ textarea {
 /* .hint defaults to --muted-foreground, which is unreadable on the dark
    menubar background - keep it light there. */
 .md-menubar .hint {
-  color: var(--md-chrome-muted);
+  color: var(--md-line);
 }
 
 /* Below ~480px, collapse the "☰ 目次" button to icon-only (a bare hamburger
@@ -836,8 +816,8 @@ textarea {
   z-index: 25;
   width: 18rem;
   max-width: 80vw;
-  background-color: var(--md-toc-bg);
-  color: var(--md-toc-fg);
+  background-color: var(--md-chrome);
+  color: var(--md-line);
   padding: 3.5rem 1rem 1rem;
   overflow-y: auto;
   transform: translateX(-100%);
@@ -851,7 +831,7 @@ textarea {
 .md-toc-title {
   font-weight: 600;
   margin-bottom: 0.75rem;
-  color: var(--md-toc-title);
+  color: var(--md-bg);
 }
 
 .md-toc-panel ul {
@@ -863,15 +843,15 @@ textarea {
 .md-toc-panel li a {
   display: block;
   padding: 0.375rem 0.5rem;
-  color: var(--md-toc-fg);
+  color: var(--md-line);
   text-decoration: none;
   border-radius: 0.25rem;
   font-size: 0.875rem;
 }
 
 .md-toc-panel li a:hover {
-  background-color: var(--md-toc-hover-bg);
-  color: var(--md-toc-hover-fg);
+  background-color: var(--md-muted);
+  color: var(--md-accent);
 }
 
 .md-toc-panel li.toc-level-2 a {
@@ -939,7 +919,7 @@ textarea {
 }
 
 .md-frontmatter-chip {
-  background-color: var(--md-surface);
+  background-color: var(--md-line);
   color: var(--md-fg);
   border-radius: 0.25rem;
   padding: 0.0625rem 0.5rem;
@@ -971,7 +951,7 @@ textarea {
   margin: 1rem 0;
   padding: 0.6em 1.2em;
   border-left: 3px solid var(--md-accent);
-  background-color: var(--md-surface);
+  background-color: var(--md-line);
   border-radius: 0 8px 8px 0;
   color: var(--md-muted);
 }
@@ -993,7 +973,7 @@ textarea {
 }
 
 .md-content :not(pre) > code {
-  background-color: var(--md-surface);
+  background-color: var(--md-line);
   color: var(--md-muted);
   padding: 0.15em 0.4em;
   border-radius: 5px;
@@ -1004,8 +984,8 @@ textarea {
   margin: 1.25rem 0;
   border-radius: 10px;
   overflow: auto;
-  background-color: var(--md-code-bg);
-  color: var(--md-code-fg);
+  background-color: var(--md-fg);
+  color: var(--md-line);
 }
 
 .md-content pre code {
@@ -1020,7 +1000,7 @@ textarea {
    Unknown languages have no .hljs, so repeat the code foreground here
    rather than inheriting the article text onto this dark block. */
 .md-content pre code:not(.hljs) {
-  color: var(--md-code-fg);
+  color: var(--md-line);
 }
 
 /* --- Task lists --- */
@@ -1075,7 +1055,7 @@ textarea {
 }
 
 .md-content thead th {
-  background-color: var(--md-surface);
+  background-color: var(--md-line);
   color: var(--md-fg);
 }
 
@@ -1112,7 +1092,7 @@ textarea {
   margin: 0 0 0.35rem;
   font-weight: 700;
   font-size: 0.85rem;
-  color: var(--md-note);
+  color: var(--md-link);
 }
 
 .md-content .md-alert p:last-child {
@@ -1124,7 +1104,7 @@ textarea {
   background: color-mix(in srgb, #a3be8c 12%, transparent);
 }
 .md-content .md-alert-tip .md-alert-title {
-  color: var(--md-tip);
+  color: #4c7a3f;
 }
 
 .md-content .md-alert-important {
@@ -1132,7 +1112,7 @@ textarea {
   background: color-mix(in srgb, #b48ead 12%, transparent);
 }
 .md-content .md-alert-important .md-alert-title {
-  color: var(--md-important);
+  color: #8f5c7c;
 }
 
 .md-content .md-alert-warning {
@@ -1140,7 +1120,7 @@ textarea {
   background: color-mix(in srgb, #d08770 12%, transparent);
 }
 .md-content .md-alert-warning .md-alert-title {
-  color: var(--md-warning);
+  color: #b3572f;
 }
 
 .md-content .md-alert-caution {
@@ -1148,7 +1128,7 @@ textarea {
   background: color-mix(in srgb, #bf616a 12%, transparent);
 }
 .md-content .md-alert-caution .md-alert-title {
-  color: var(--md-caution);
+  color: #a13f48;
 }
 
 /* --- mkdocs admonitions (`!!! type "title"`) --- */
@@ -1167,7 +1147,7 @@ textarea {
   margin: 0 0 0.5rem;
   font-weight: 700;
   font-size: 0.85rem;
-  color: var(--md-note);
+  color: var(--md-link);
 }
 
 .md-content .md-admonition > :last-child {
@@ -1184,7 +1164,7 @@ textarea {
 .md-content .md-admonition-tip .md-admonition-title,
 .md-content .md-admonition-success .md-admonition-title,
 .md-content .md-admonition-example .md-admonition-title {
-  color: var(--md-tip);
+  color: #4c7a3f;
 }
 
 .md-content .md-admonition-warning,
@@ -1195,7 +1175,7 @@ textarea {
 }
 .md-content .md-admonition-warning .md-admonition-title,
 .md-content .md-admonition-caution .md-admonition-title {
-  color: var(--md-warning);
+  color: #b3572f;
 }
 
 .md-content .md-admonition-danger,
@@ -1208,7 +1188,7 @@ textarea {
 .md-content .md-admonition-danger .md-admonition-title,
 .md-content .md-admonition-failure .md-admonition-title,
 .md-content .md-admonition-bug .md-admonition-title {
-  color: var(--md-caution);
+  color: #a13f48;
 }
 
 .md-content .md-admonition-question,
@@ -1223,14 +1203,14 @@ textarea {
 .md-content .md-admonition-quote .md-admonition-title,
 .md-content .md-admonition-abstract .md-admonition-title,
 .md-content .md-admonition-info .md-admonition-title {
-  color: var(--md-important);
+  color: #8f5c7c;
 }
 
 /* --- ==highlight== / ++kbd++ --- */
 
 .md-content mark {
-  background-color: var(--md-mark-bg);
-  color: var(--md-mark-fg);
+  background-color: var(--md-mark);
+  color: var(--md-fg);
   padding: 0.05em 0.2em;
   border-radius: 3px;
 }
@@ -1240,10 +1220,10 @@ textarea {
   padding: 0.1em 0.5em;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.85em;
-  border: 1px solid var(--md-kbd-border);
+  border: 1px solid var(--md-muted);
   border-bottom-width: 2px;
   border-radius: 5px;
-  background-color: var(--md-surface);
+  background-color: var(--md-line);
   color: var(--md-fg);
 }
 
@@ -1253,102 +1233,27 @@ textarea {
   display: block;
   margin: 1.25rem 0;
   padding: 1.25rem;
-  /* Plate and ink are a pair, and they follow the scheme the SVG was drawn
-     for. `only` keeps Chrome auto-dark from inverting that SVG a second time. */
-  background-color: var(--md-mermaid-bg);
-  color: var(--md-mermaid-fg);
+  background-color: #ffffff;
+  color: #2e3440;
+  /* Keeps Chrome auto-dark from repainting SVG ink apart from this card. */
   color-scheme: only light;
-  forced-color-adjust: none;
+  border: 1px solid var(--md-line);
   border-radius: 10px;
   overflow-x: auto;
-  white-space: pre;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  border: 1px solid var(--md-mermaid-border);
-}
-
-.md-content .md-mermaid.md-mermaid-rendered {
-  white-space: normal;
   text-align: center;
 }
 
-.md-content .md-mermaid.md-mermaid-rendered svg {
+.md-content .md-mermaid .md-mermaid-frame {
+  display: block;
+  width: 100%;
   max-width: 100%;
-  background-color: var(--md-mermaid-bg);
-  color: var(--md-mermaid-fg);
-}
-
-/* .md-content p paints every paragraph with the article colors. Mermaid's
-   HTML labels are <p> inside foreignObject, so that rule was putting snow
-   text on a light edge chip and a light subgraph. These beat it. */
-.md-content .md-mermaid foreignObject,
-.md-content .md-mermaid foreignObject div,
-.md-content .md-mermaid foreignObject span,
-.md-content .md-mermaid foreignObject p {
-  color: var(--md-mermaid-fg);
-  background-color: transparent;
-}
-
-.md-content .md-mermaid .edgeLabel,
-.md-content .md-mermaid .edgeLabel div,
-.md-content .md-mermaid .edgeLabel span,
-.md-content .md-mermaid .edgeLabel p,
-.md-content .md-mermaid .labelBkg {
-  background-color: var(--md-mermaid-label-bg);
-  color: var(--md-mermaid-fg);
+  border: 0;
 }
 
 .md-content .md-mermaid.md-mermaid-error {
   color: #bf616a;
   white-space: pre-wrap;
-}
-
-/* Nord night: polar-night ground, snow-storm text, frost links.
-   Code stays on polar night with a hairline so the fence still reads
-   as a block. The shell outside a markdown page stays light. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --md-bg: #2e3440;
-    --md-fg: #eceff4;
-    --md-muted: #d8dee9;
-    --md-line: #4c566a;
-    --md-surface: #3b4252;
-    --md-link: #88c0d0;
-    --md-accent: #88c0d0;
-    --md-chrome-bg: #242933;
-    --md-chrome-hover: #3b4252;
-    --md-toc-bg: #242933;
-    --md-toc-hover-bg: #3b4252;
-    --md-toc-hover-fg: #88c0d0;
-    --md-kbd-border: #d8dee9;
-    --md-note: #88c0d0;
-    --md-tip: #a3be8c;
-    --md-important: #b48ead;
-    --md-warning: #d08770;
-    --md-caution: #bf616a;
-    --md-mermaid-bg: #2e3440;
-    --md-mermaid-fg: #eceff4;
-    --md-mermaid-label-bg: #3b4252;
-    --md-mermaid-border: #4c566a;
-  }
-
-  .md-content .md-mermaid {
-    color-scheme: only dark;
-  }
-
-  html:has(.md-viewer),
-  body:has(.md-viewer) {
-    background-color: var(--md-bg);
-    color: var(--md-fg);
-    color-scheme: dark;
-  }
-
-  .md-viewer {
-    color-scheme: dark;
-  }
-
-  .md-content pre {
-    border: 1px solid var(--md-line);
-  }
+  text-align: left;
 }
 
 .spinner-row {

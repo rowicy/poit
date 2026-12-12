@@ -10,7 +10,10 @@
   "assets": {
     "directory": "./public",
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application"
+    "not_found_handling": "single-page-application",
+    // Missing /assets/* must hit the Worker (see fetchHashedAsset) instead
+    // of being served as index.html with the immutable cache header.
+    "run_worker_first": ["/assets/*"]
   },
   "r2_buckets": [
     { "binding": "ARTIFACTS", "bucket_name": "poit-artifacts" }
