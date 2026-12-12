@@ -3,15 +3,6 @@ import footnote from "markdown-it-footnote";
 import taskLists from "markdown-it-task-lists";
 import { highlightCode } from "./highlight";
 import { applyMarkdownExtensions } from "./mdExtensions";
-import {
-  type MermaidScheme,
-  mermaidConfigFor,
-  readPreferredMermaidScheme,
-  rememberMermaidSource,
-  watchMermaidPageTone,
-} from "./mermaidTheme";
-
-export { watchMermaidPageTone };
 
 let md: MarkdownIt | null = null;
 
@@ -212,86 +203,125 @@ export function containsMermaid(raw: string): boolean {
   return /^ {0,3}`{3,}\s*mermaid\b/m.test(raw);
 }
 
+const MERMAID_SOURCE = "data-mermaid-source";
 let mermaidRenderGeneration = 0;
 
-/**
- * Plate color for the diagram frame. Kept in sync with MERMAID_LIGHT /
- * MERMAID_DARK backgrounds so the frame and the SVG are one surface.
- */
-const FRAME_BG = { light: "#ffffff", dark: "#2e3440" } as const;
-const FRAME_FG = { light: "#2e3440", dark: "#eceff4" } as const;
+function channelLuminance(value: number): number {
+  const s = value / 255;
+  return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+}
 
-function svgPixelHeight(svg: string): number | null {
-  const heightAttr = /\sheight="([\d.]+)"/.exec(svg);
-  if (heightAttr) return Number(heightAttr[1]);
+/** True when an extension has actually darkened the plate. OS dark mode does not. */
+function backgroundIsDark(node: Element): boolean {
+  const match = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?/i.exec(
+    getComputedStyle(node).backgroundColor,
+  );
+  if (!match || (match[4] != null && !(Number(match[4]) > 0))) return false;
+  const luminance =
+    0.2126 * channelLuminance(Number(match[1])) +
+    0.7152 * channelLuminance(Number(match[2])) +
+    0.0722 * channelLuminance(Number(match[3]));
+  return luminance < 0.4;
+}
+
+function mermaidSource(block: HTMLElement): string {
+  const stored = block.getAttribute(MERMAID_SOURCE);
+  if (stored !== null) return stored;
+  const source = block.textContent ?? "";
+  block.setAttribute(MERMAID_SOURCE, source);
+  return source;
+}
+
+/** Redraws when Dark Reader (not the OS theme) flips the markdown plate. */
+export function watchMermaidTone(plate: Element, onChange: () => void): () => void {
+  let dark = backgroundIsDark(plate);
+  const check = () => {
+    requestAnimationFrame(() => {
+      const next = backgroundIsDark(plate);
+      if (next === dark) return;
+      dark = next;
+      onChange();
+    });
+  };
+  const observer = new MutationObserver(check);
+  observer.observe(document.documentElement, { attributes: true });
+  if (document.head) observer.observe(document.head, { childList: true });
+  return () => observer.disconnect();
+}
+
+function svgHeight(svg: string): number | null {
+  const height = /\sheight="([\d.]+)"/.exec(svg);
+  if (height) return Number(height[1]);
   const box = /viewBox="-?[\d.]+ -?[\d.]+ [\d.]+ ([\d.]+)"/.exec(svg);
   return box ? Number(box[1]) : null;
 }
 
 /**
- * The SVG lives in its own document. Dark Reader and Chrome Auto Dark recolor
- * SVG fills and HTML labels separately, which is what washes labels out.
- * `only light` / `only dark` plus the Dark Reader lock keep that document on
- * the palette it was drawn with. The page around it stays open to extensions.
+ * Dark Reader flattens SVG fill and text to the same lightness, and Chrome
+ * auto-dark drops sequence text without the shape behind it. This frame keeps
+ * the theme the SVG was drawn with. The page outside the frame stays open.
  */
-function mountMermaidFrame(block: HTMLElement, svg: string, scheme: MermaidScheme): void {
-  const bg = FRAME_BG[scheme];
-  const fg = FRAME_FG[scheme];
-  const locked = scheme === "dark" ? "only dark" : "only light";
-  const height = svgPixelHeight(svg);
+function mountMermaid(block: HTMLElement, svg: string, theme: "default" | "dark"): void {
+  const dark = theme === "dark";
+  const scheme = dark ? "only dark" : "only light";
+  const bg = dark ? "#333333" : "#ffffff";
+  const fg = dark ? "#ffffff" : "#333333";
+  const height = svgHeight(svg);
   const iframe = document.createElement("iframe");
   iframe.className = "md-mermaid-frame";
   iframe.title = "図";
   iframe.setAttribute("sandbox", "allow-same-origin");
   iframe.setAttribute("scrolling", "no");
-  iframe.style.colorScheme = locked;
+  iframe.style.colorScheme = scheme;
   if (height) iframe.style.height = `${Math.ceil(height)}px`;
-  iframe.srcdoc = `<!doctype html><html><head><meta charset="utf-8"><meta name="color-scheme" content="${locked}"><meta name="darkreader-lock"><style>
-:root, html, body { margin: 0; background: ${bg}; color: ${fg}; color-scheme: ${locked}; }
-body { display: flex; justify-content: center; }
-svg { max-width: 100%; height: auto; }
-p { margin: 0; }
-</style></head><body>${svg}</body></html>`;
+  iframe.srcdoc =
+    `<!doctype html><html><head><meta charset="utf-8">` +
+    `<meta name="color-scheme" content="${scheme}"><meta name="darkreader-lock">` +
+    `<style>html,body{margin:0;background:${bg};color:${fg};color-scheme:${scheme}}` +
+    `body{display:flex;justify-content:center}svg{max-width:100%;height:auto}` +
+    (dark ? ".note{fill:#fff5ad !important}.noteText,.noteText tspan{fill:#333333 !important}" : "") +
+    `</style>` +
+    `</head><body>${svg}</body></html>`;
   iframe.addEventListener("load", () => {
-    const doc = iframe.contentDocument;
-    const height = doc?.body?.scrollHeight;
-    if (height) iframe.style.height = `${height}px`;
+    const next = iframe.contentDocument?.body?.scrollHeight;
+    if (next) iframe.style.height = `${next}px`;
   });
   block.replaceChildren(iframe);
 }
 
-/**
- * Replaces .md-mermaid placeholders with SVG. The fence body is kept on the
- * element so a later call can redraw. The palette follows the markdown
- * plate's computed background, not the OS color scheme.
- */
+/** Built-in `default` on a light plate, built-in `dark` once the plate is dark. */
 export async function renderMermaidDiagrams(root: HTMLElement): Promise<void> {
   const blocks = Array.from(root.querySelectorAll<HTMLElement>(".md-mermaid"));
   if (blocks.length === 0) return;
 
   const generation = ++mermaidRenderGeneration;
   const plate = root.closest(".md-viewer") ?? root;
-  const scheme = readPreferredMermaidScheme(getComputedStyle(plate).backgroundColor);
+  const theme = backgroundIsDark(plate) ? "dark" : "default";
   const { default: mermaid } = await import("mermaid");
   if (generation !== mermaidRenderGeneration) return;
 
-  mermaid.initialize(mermaidConfigFor(scheme));
+  mermaid.initialize({
+    startOnLoad: false,
+    theme,
+    securityLevel: "strict",
+    htmlLabels: false,
+  });
 
   let index = 0;
   for (const block of blocks) {
     if (generation !== mermaidRenderGeneration || !block.isConnected) return;
-    const source = rememberMermaidSource(block);
+    const source = mermaidSource(block);
     if (!source.trim()) continue;
 
-    const id = `md-mermaid-${scheme}-${Date.now()}-${index}`;
+    const id = `md-mermaid-${theme}-${Date.now()}-${index}`;
     index += 1;
     block.classList.remove("md-mermaid-rendered", "md-mermaid-error");
     try {
       const { svg } = await mermaid.render(id, source);
       if (generation !== mermaidRenderGeneration || !block.isConnected) return;
-      mountMermaidFrame(block, svg, scheme);
+      mountMermaid(block, svg, theme);
       block.classList.add("md-mermaid-rendered");
-      block.dataset.mermaidScheme = scheme;
+      block.dataset.mermaidTheme = theme;
     } catch (err) {
       if (generation !== mermaidRenderGeneration || !block.isConnected) return;
       block.textContent = `Mermaid の描画に失敗しました: ${(err as Error).message}`;

@@ -48,11 +48,6 @@
   --md-important: #8f5c7c;
   --md-warning: #b3572f;
   --md-caution: #a13f48;
-  /* Mermaid plate. Same hexes as MERMAID_LIGHT in mermaidTheme.ts. */
-  --md-mermaid-bg: #ffffff;
-  --md-mermaid-fg: #2e3440;
-  --md-mermaid-label-bg: #d8dee9;
-  --md-mermaid-border: #d8dee9;
 }
 
 * {
@@ -1257,60 +1252,27 @@ textarea {
   display: block;
   margin: 1.25rem 0;
   padding: 1.25rem;
-  /* Host card stays a paired light surface. The OS dark theme does not
-     switch it. The SVG is drawn in its own frame, on the palette that
-     matches this card's computed background. */
-  background-color: var(--md-mermaid-bg);
-  color: var(--md-mermaid-fg);
-  color-scheme: light;
+  background-color: #ffffff;
+  color: #2e3440;
+  /* Keeps Chrome auto-dark from repainting SVG ink apart from this card. */
+  color-scheme: only light;
+  border: 1px solid var(--md-line);
   border-radius: 10px;
   overflow-x: auto;
-  white-space: pre;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  border: 1px solid var(--md-mermaid-border);
-}
-
-.md-content .md-mermaid.md-mermaid-rendered {
-  white-space: normal;
   text-align: center;
-}
-
-.md-content .md-mermaid.md-mermaid-rendered svg,
-.md-content .md-mermaid .md-mermaid-frame {
-  max-width: 100%;
-  background-color: transparent;
-  color: var(--md-mermaid-fg);
 }
 
 .md-content .md-mermaid .md-mermaid-frame {
   display: block;
   width: 100%;
+  max-width: 100%;
   border: 0;
-}
-
-/* .md-content p paints every paragraph with the article colors. Mermaid's
-   HTML labels are <p> inside foreignObject, so that rule was putting snow
-   text on a light edge chip and a light subgraph. These beat it. */
-.md-content .md-mermaid foreignObject,
-.md-content .md-mermaid foreignObject div,
-.md-content .md-mermaid foreignObject span,
-.md-content .md-mermaid foreignObject p {
-  color: var(--md-mermaid-fg);
-  background-color: transparent;
-}
-
-.md-content .md-mermaid .edgeLabel,
-.md-content .md-mermaid .edgeLabel div,
-.md-content .md-mermaid .edgeLabel span,
-.md-content .md-mermaid .edgeLabel p,
-.md-content .md-mermaid .labelBkg {
-  background-color: var(--md-mermaid-label-bg);
-  color: var(--md-mermaid-fg);
 }
 
 .md-content .md-mermaid.md-mermaid-error {
   color: #bf616a;
   white-space: pre-wrap;
+  text-align: left;
 }
 
 .spinner-row {
