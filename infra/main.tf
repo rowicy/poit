@@ -193,6 +193,11 @@ resource "cloudflare_workers_script" "app" {
     directory = "${path.module}/../apps/app/public"
     config = {
       not_found_handling = "single-page-application"
+      # Missing /assets/* must hit the Worker (see fetchHashedAsset in
+      # apps/app/src/index.ts) instead of being served as index.html with
+      # the immutable cache header from _headers. Keep this list identical
+      # in apps/app/wrangler.jsonc and apps/app/wrangler.test.jsonc.
+      run_worker_first = ["/assets/*"]
       # Unlike wrangler, this provider does not auto-detect a physical
       # public/_headers file - its contents must be passed explicitly here.
       headers = file("${path.module}/../apps/app/public/_headers")

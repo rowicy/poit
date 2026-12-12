@@ -356,6 +356,31 @@ async function handleArtifactRawText(
   return response;
 }
 
+// A missing hashed file under /assets/* is not a navigation. With
+// not_found_handling = single-page-application the asset binding answers
+// that URL with index.html, and public/_headers then stamps
+// `Cache-Control: immutable` on every /assets/* response, so the browser
+// would keep the HTML forever under the CSS or JS URL. run_worker_first
+// sends these requests here first. A real file is returned unchanged.
+function isAssetSpaFallback(response: Response): boolean {
+  if (response.status === 404) return true;
+  const contentType = response.headers.get("content-type") ?? "";
+  return contentType.trim().toLowerCase().startsWith("text/html");
+}
+
+async function fetchHashedAsset(request: Request, env: Env): Promise<Response> {
+  const asset = await env.ASSETS.fetch(request);
+  if (!isAssetSpaFallback(asset)) return asset;
+  await asset.body?.cancel();
+  return new Response("Not Found", {
+    status: 404,
+    headers: {
+      "content-type": "text/plain; charset=utf-8",
+      "cache-control": "no-store",
+    },
+  });
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
@@ -380,6 +405,10 @@ export default {
     if (url.pathname === "/" || url.pathname === "/index.html") {
       const identity = await requireAuth(request, env);
       if (!identity) return json({ error: "unauthorized" }, { status: 403 });
+    }
+
+    if (url.pathname.startsWith("/assets/")) {
+      return fetchHashedAsset(request, env);
     }
 
     return env.ASSETS.fetch(request);
