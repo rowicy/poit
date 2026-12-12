@@ -14,9 +14,11 @@
   --destructive-foreground: #ffffff;
   --ring: #0e172a;
   --radius: 0.5rem;
-  /* The page only supports light. `only` tells the browser not to run its
-     own dark transformation over these paired text and background colors. */
-  color-scheme: only light;
+  /* Authored colors are the light card. No prefers-color-scheme rule
+     switches them, so the OS dark theme leaves the page light. `light`
+     (without `only`) still lets a dark-mode extension recolor the paired
+     text and background colors below. */
+  color-scheme: light;
   /* Markdown viewer palette. Each variable has one role (text or
      background), so an extension that inverts by role cannot turn both
      the page and the paragraph the same washed-out color. */
@@ -62,7 +64,7 @@
 html {
   background-color: var(--background);
   color: var(--foreground);
-  color-scheme: only light;
+  color-scheme: light;
 }
 
 body {
@@ -738,7 +740,7 @@ textarea {
 
 .md-viewer {
   min-height: 100vh;
-  color-scheme: only light;
+  color-scheme: light;
   background-color: var(--md-bg);
   color: var(--md-fg);
 }
@@ -1255,12 +1257,12 @@ textarea {
   display: block;
   margin: 1.25rem 0;
   padding: 1.25rem;
-  /* Plate and ink are a pair, and they follow the scheme the SVG was drawn
-     for. `only` keeps Chrome auto-dark from inverting that SVG a second time. */
+  /* Host card stays a paired light surface. The OS dark theme does not
+     switch it. The SVG is drawn in its own frame, on the palette that
+     matches this card's computed background. */
   background-color: var(--md-mermaid-bg);
   color: var(--md-mermaid-fg);
-  color-scheme: only light;
-  forced-color-adjust: none;
+  color-scheme: light;
   border-radius: 10px;
   overflow-x: auto;
   white-space: pre;
@@ -1273,10 +1275,17 @@ textarea {
   text-align: center;
 }
 
-.md-content .md-mermaid.md-mermaid-rendered svg {
+.md-content .md-mermaid.md-mermaid-rendered svg,
+.md-content .md-mermaid .md-mermaid-frame {
   max-width: 100%;
-  background-color: var(--md-mermaid-bg);
+  background-color: transparent;
   color: var(--md-mermaid-fg);
+}
+
+.md-content .md-mermaid .md-mermaid-frame {
+  display: block;
+  width: 100%;
+  border: 0;
 }
 
 /* .md-content p paints every paragraph with the article colors. Mermaid's

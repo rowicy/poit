@@ -147,9 +147,67 @@ export function mermaidPalette(scheme: MermaidScheme): MermaidPalette {
   return scheme === "dark" ? MERMAID_DARK : MERMAID_LIGHT;
 }
 
-/** Markdown pages are locked to light. The OS color scheme is not consulted. */
-export function readPreferredMermaidScheme(): MermaidScheme {
-  return "light";
+function channelLuminance(value: number): number {
+  const s = value / 255;
+  return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+}
+
+/** Relative luminance of a CSS color, or null when it is not a solid paint. */
+export function cssColorLuminance(input: string): number | null {
+  const text = input.trim();
+  const hex = /^#([\da-f]{3}|[\da-f]{6})$/i.exec(text);
+  let r: number;
+  let g: number;
+  let b: number;
+  let alpha = 1;
+  if (hex) {
+    const raw = hex[1];
+    const full = raw.length === 3 ? raw.split("").map((ch) => ch + ch).join("") : raw;
+    const n = Number.parseInt(full, 16);
+    r = (n >> 16) & 255;
+    g = (n >> 8) & 255;
+    b = n & 255;
+  } else {
+    const rgb = /^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:[,\s/]+([\d.]+))?\s*\)$/i.exec(text);
+    if (!rgb) return null;
+    r = Number(rgb[1]);
+    g = Number(rgb[2]);
+    b = Number(rgb[3]);
+    if (rgb[4] != null) alpha = Number(rgb[4]);
+  }
+  if (!(alpha > 0)) return null;
+  return 0.2126 * channelLuminance(r) + 0.7152 * channelLuminance(g) + 0.0722 * channelLuminance(b);
+}
+
+/**
+ * Light unless the markdown page's own background has actually been darkened.
+ * `prefers-color-scheme` is ignored: the OS dark theme does not flip the page,
+ * but a dark-mode extension that repaints `.md-viewer` does.
+ */
+export function readPreferredMermaidScheme(backgroundColor?: string | null): MermaidScheme {
+  const luminance = backgroundColor ? cssColorLuminance(backgroundColor) : null;
+  if (luminance == null) return "light";
+  return luminance < 0.4 ? "dark" : "light";
+}
+
+/**
+ * Calls onChange when an extension repaints `node`'s background across the
+ * light/dark threshold. The OS color scheme is not observed.
+ */
+export function watchMermaidPageTone(node: Element, onChange: () => void): () => void {
+  let dark = readPreferredMermaidScheme(getComputedStyle(node).backgroundColor) === "dark";
+  const check = () => {
+    requestAnimationFrame(() => {
+      const next = readPreferredMermaidScheme(getComputedStyle(node).backgroundColor) === "dark";
+      if (next === dark) return;
+      dark = next;
+      onChange();
+    });
+  };
+  const observer = new MutationObserver(check);
+  observer.observe(document.documentElement, { attributes: true });
+  if (document.head) observer.observe(document.head, { childList: true });
+  return () => observer.disconnect();
 }
 
 export function mermaidConfigFor(scheme: MermaidScheme) {

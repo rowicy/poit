@@ -39,10 +39,17 @@ const PAIRS: Array<[keyof MermaidPalette, keyof MermaidPalette, string]> = [
 ];
 
 describe("mermaidPalette", () => {
-  it("always draws the light plate", () => {
+  it("stays on the light plate until the page background is actually dark", () => {
     expect(readPreferredMermaidScheme()).toBe("light");
+    expect(readPreferredMermaidScheme("rgb(236, 239, 244)")).toBe("light");
+    expect(readPreferredMermaidScheme("#ffffff")).toBe("light");
+    expect(readPreferredMermaidScheme("rgba(0, 0, 0, 0)")).toBe("light");
+    expect(readPreferredMermaidScheme("rgb(32, 35, 37)")).toBe("dark");
+    expect(readPreferredMermaidScheme("#2e3440")).toBe("dark");
     expect(mermaidConfigFor("light").themeVariables.background).toBe(MERMAID_LIGHT.background);
     expect(mermaidConfigFor("light").themeVariables.darkMode).toBe(false);
+    expect(mermaidConfigFor("dark").themeVariables.background).toBe(MERMAID_DARK.background);
+    expect(mermaidConfigFor("dark").themeVariables.darkMode).toBe(false);
     expect(mermaidPalette("light").textColor).toBe("#2e3440");
     expect(mermaidPalette("dark").textColor).toBe("#eceff4");
     expect(mermaidPalette("light").background).not.toBe(mermaidPalette("dark").background);

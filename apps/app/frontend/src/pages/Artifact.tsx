@@ -134,6 +134,18 @@ const ArtifactPage: Component<{ id: string }> = (props) => {
     void lib.renderMermaidDiagrams(contentRef);
   });
 
+  // OS dark mode does not redraw the figure. An extension that repaints the
+  // markdown plate does: the diagram follows that computed background.
+  createEffect(() => {
+    const lib = mdLib();
+    if (!lib) return;
+    const plate = contentRef?.closest(".md-viewer") ?? document.documentElement;
+    const stop = lib.watchMermaidPageTone(plate, () => {
+      if (contentRef) void lib.renderMermaidDiagrams(contentRef);
+    });
+    onCleanup(stop);
+  });
+
   return (
     <Show when={!data.loading && !needsLogin()} fallback={<Spinner label="読み込み中..." />}>
       <Show
