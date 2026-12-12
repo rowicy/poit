@@ -134,18 +134,6 @@ const ArtifactPage: Component<{ id: string }> = (props) => {
     void lib.renderMermaidDiagrams(contentRef);
   });
 
-  // The effect above only re-runs when the markdown changes. A live
-  // prefers-color-scheme flip has to redraw the already-mounted diagrams,
-  // using the source stashed on each placeholder.
-  createEffect(() => {
-    const lib = mdLib();
-    if (!lib) return;
-    const stop = lib.watchMermaidColorScheme(() => {
-      if (contentRef) void lib.renderMermaidDiagrams(contentRef);
-    });
-    onCleanup(stop);
-  });
-
   return (
     <Show when={!data.loading && !needsLogin()} fallback={<Spinner label="読み込み中..." />}>
       <Show

@@ -14,7 +14,9 @@
   --destructive-foreground: #ffffff;
   --ring: #0e172a;
   --radius: 0.5rem;
-  color-scheme: light;
+  /* The page only supports light. `only` tells the browser not to run its
+     own dark transformation over these paired text and background colors. */
+  color-scheme: only light;
   /* Markdown viewer palette. Each variable has one role (text or
      background), so an extension that inverts by role cannot turn both
      the page and the paragraph the same washed-out color. */
@@ -44,7 +46,7 @@
   --md-important: #8f5c7c;
   --md-warning: #b3572f;
   --md-caution: #a13f48;
-  /* Mermaid plate. Same hexes as MERMAID_LIGHT / MERMAID_DARK in mermaidTheme.ts. */
+  /* Mermaid plate. Same hexes as MERMAID_LIGHT in mermaidTheme.ts. */
   --md-mermaid-bg: #ffffff;
   --md-mermaid-fg: #2e3440;
   --md-mermaid-label-bg: #d8dee9;
@@ -60,7 +62,7 @@
 html {
   background-color: var(--background);
   color: var(--foreground);
-  color-scheme: light;
+  color-scheme: only light;
 }
 
 body {
@@ -736,7 +738,7 @@ textarea {
 
 .md-viewer {
   min-height: 100vh;
-  color-scheme: light;
+  color-scheme: only light;
   background-color: var(--md-bg);
   color: var(--md-fg);
 }
@@ -1300,55 +1302,6 @@ textarea {
 .md-content .md-mermaid.md-mermaid-error {
   color: #bf616a;
   white-space: pre-wrap;
-}
-
-/* Nord night: polar-night ground, snow-storm text, frost links.
-   Code stays on polar night with a hairline so the fence still reads
-   as a block. The shell outside a markdown page stays light. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --md-bg: #2e3440;
-    --md-fg: #eceff4;
-    --md-muted: #d8dee9;
-    --md-line: #4c566a;
-    --md-surface: #3b4252;
-    --md-link: #88c0d0;
-    --md-accent: #88c0d0;
-    --md-chrome-bg: #242933;
-    --md-chrome-hover: #3b4252;
-    --md-toc-bg: #242933;
-    --md-toc-hover-bg: #3b4252;
-    --md-toc-hover-fg: #88c0d0;
-    --md-kbd-border: #d8dee9;
-    --md-note: #88c0d0;
-    --md-tip: #a3be8c;
-    --md-important: #b48ead;
-    --md-warning: #d08770;
-    --md-caution: #bf616a;
-    --md-mermaid-bg: #2e3440;
-    --md-mermaid-fg: #eceff4;
-    --md-mermaid-label-bg: #3b4252;
-    --md-mermaid-border: #4c566a;
-  }
-
-  .md-content .md-mermaid {
-    color-scheme: only dark;
-  }
-
-  html:has(.md-viewer),
-  body:has(.md-viewer) {
-    background-color: var(--md-bg);
-    color: var(--md-fg);
-    color-scheme: dark;
-  }
-
-  .md-viewer {
-    color-scheme: dark;
-  }
-
-  .md-content pre {
-    border: 1px solid var(--md-line);
-  }
 }
 
 .spinner-row {

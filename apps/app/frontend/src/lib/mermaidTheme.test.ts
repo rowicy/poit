@@ -6,7 +6,6 @@ import {
   mermaidConfigFor,
   mermaidPalette,
   readPreferredMermaidScheme,
-  watchMermaidColorScheme,
   type MermaidPalette,
   type MermaidSourceHost,
 } from "./mermaidTheme";
@@ -40,9 +39,10 @@ const PAIRS: Array<[keyof MermaidPalette, keyof MermaidPalette, string]> = [
 ];
 
 describe("mermaidPalette", () => {
-  it("uses polar-night ink on the light plate and snow ink on the night plate", () => {
-    expect(readPreferredMermaidScheme(false)).toBe("light");
-    expect(readPreferredMermaidScheme(true)).toBe("dark");
+  it("always draws the light plate", () => {
+    expect(readPreferredMermaidScheme()).toBe("light");
+    expect(mermaidConfigFor("light").themeVariables.background).toBe(MERMAID_LIGHT.background);
+    expect(mermaidConfigFor("light").themeVariables.darkMode).toBe(false);
     expect(mermaidPalette("light").textColor).toBe("#2e3440");
     expect(mermaidPalette("dark").textColor).toBe("#eceff4");
     expect(mermaidPalette("light").background).not.toBe(mermaidPalette("dark").background);
@@ -80,27 +80,5 @@ describe("rememberMermaidSource", () => {
     expect(rememberMermaidSource(block)).toBe("flowchart TD\n  A-->B");
     block.textContent = "入力 処理";
     expect(rememberMermaidSource(block)).toBe("flowchart TD\n  A-->B");
-  });
-});
-
-describe("watchMermaidColorScheme", () => {
-  it("subscribes to prefers-color-scheme and unsubscribes", () => {
-    const box: { listener: (() => void) | null } = { listener: null };
-    const mq = {
-      addEventListener: (_type: string, fn: () => void) => {
-        box.listener = fn;
-      },
-      removeEventListener: (_type: string, fn: () => void) => {
-        if (box.listener === fn) box.listener = null;
-      },
-    };
-    let calls = 0;
-    const stop = watchMermaidColorScheme(() => {
-      calls += 1;
-    }, () => mq as unknown as MediaQueryList);
-    box.listener?.();
-    expect(calls).toBe(1);
-    stop();
-    expect(box.listener).toBeNull();
   });
 });

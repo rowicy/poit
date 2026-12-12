@@ -147,13 +147,9 @@ export function mermaidPalette(scheme: MermaidScheme): MermaidPalette {
   return scheme === "dark" ? MERMAID_DARK : MERMAID_LIGHT;
 }
 
-export function readPreferredMermaidScheme(isDark?: boolean): MermaidScheme {
-  const dark =
-    isDark ??
-    (typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-color-scheme: dark)").matches);
-  return dark ? "dark" : "light";
+/** Markdown pages are locked to light. The OS color scheme is not consulted. */
+export function readPreferredMermaidScheme(): MermaidScheme {
+  return "light";
 }
 
 export function mermaidConfigFor(scheme: MermaidScheme) {
@@ -189,14 +185,4 @@ export function rememberMermaidSource(block: MermaidSourceHost): string {
   const source = block.textContent ?? "";
   block.setAttribute(MERMAID_SOURCE_ATTR, source);
   return source;
-}
-
-export function watchMermaidColorScheme(
-  onChange: () => void,
-  matchMediaImpl: (query: string) => MediaQueryList = (query) => window.matchMedia(query),
-): () => void {
-  const mq = matchMediaImpl("(prefers-color-scheme: dark)");
-  const listener = () => onChange();
-  mq.addEventListener("change", listener);
-  return () => mq.removeEventListener("change", listener);
 }

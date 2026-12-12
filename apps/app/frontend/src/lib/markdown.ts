@@ -7,10 +7,7 @@ import {
   mermaidConfigFor,
   readPreferredMermaidScheme,
   rememberMermaidSource,
-  watchMermaidColorScheme,
 } from "./mermaidTheme";
-
-export { watchMermaidColorScheme };
 
 let md: MarkdownIt | null = null;
 
@@ -214,9 +211,9 @@ export function containsMermaid(raw: string): boolean {
 let mermaidRenderGeneration = 0;
 
 /**
- * Replaces .md-mermaid placeholders with SVG. Safe to call again when
- * prefers-color-scheme flips: the fence body is kept on the element, and
- * Mermaid is initialized for the scheme that is current at this call.
+ * Replaces .md-mermaid placeholders with SVG. The fence body is kept on the
+ * element so a later call can redraw, and Mermaid is always initialized
+ * for the light palette.
  */
 export async function renderMermaidDiagrams(root: HTMLElement): Promise<void> {
   const blocks = Array.from(root.querySelectorAll<HTMLElement>(".md-mermaid"));
