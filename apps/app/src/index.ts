@@ -356,22 +356,7 @@ async function handleArtifactRawText(
   return response;
 }
 
-// A missing hashed file under /assets/* is not a navigation. With
-// not_found_handling = single-page-application the asset binding answers
-// that URL with index.html, and public/_headers then stamps
-// `Cache-Control: immutable` on every /assets/* response, so the browser
-// would keep the HTML forever under the CSS or JS URL. run_worker_first
-// sends these requests here first. A real file is returned unchanged.
-function isAssetSpaFallback(response: Response): boolean {
-  if (response.status === 404) return true;
-  const contentType = response.headers.get("content-type") ?? "";
-  return contentType.trim().toLowerCase().startsWith("text/html");
-}
-
-async function fetchHashedAsset(request: Request, env: Env): Promise<Response> {
-  const asset = await env.ASSETS.fetch(request);
-  if (!isAssetSpaFallback(asset)) return asset;
-  await asset.body?.cancel();
+function assetMiss(): Response {
   return new Response("Not Found", {
     status: 404,
     headers: {
@@ -381,18 +366,21 @@ async function fetchHashedAsset(request: Request, env: Env): Promise<Response> {
   });
 }
 
+async function spaDocument(request: Request, env: Env): Promise<Response> {
+  if (request.method !== "GET" && request.method !== "HEAD") return assetMiss();
+  // Cloning the incoming request makes the asset layer 307 /index.html to /,
+  // the Access-protected shell. A fresh request returns the file. The path is
+  // a real asset, so Accept does not matter. HEAD must stay HEAD.
+  const index = new URL("/index.html", request.url);
+  return env.ASSETS.fetch(new Request(index, { method: request.method }));
+}
+
 export default {
   async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
 
-    // run_worker_first is an allowlist (wrangler.jsonc, wrangler.test.jsonc,
-    // infra/main.tf): "/", "/index.html", "/api/*", "/artifact/*", "/assets/*".
-    // Anything else is asset-first and never reaches this handler: a real
-    // file is served as-is, and a miss is index.html.
     // /artifact/raw/<id> and /artifact/<id>/raw are aliases for the same
     // plain-text response; /artifact/<id>/json is the JSON envelope.
-    // GET /artifact/<id> (no /json or /raw) matches none of the branches
-    // below and falls through to env.ASSETS.fetch, the SPA document.
     const rawTextMatch =
       url.pathname.match(/^\/artifact\/raw\/([\w-]+)$/) ?? url.pathname.match(/^\/artifact\/([\w-]+)\/raw$/);
     if (rawTextMatch) {
@@ -408,16 +396,19 @@ export default {
       return handleApi(request, env, ctx, url.pathname);
     }
 
+    // A /assets/* request that reached the Worker is a miss. Do not answer
+    // with index.html: _headers marks this prefix immutable.
+    if (url.pathname.startsWith("/assets/")) return assetMiss();
+
+    // "/" and "/index.html" are real files, so production serves them before
+    // this handler. Access shell is the edge gate (infra/main.tf). This
+    // check applies only when the request actually reached the Worker.
     if (url.pathname === "/" || url.pathname === "/index.html") {
       const identity = await requireAuth(request, env);
       if (!identity) return json({ error: "unauthorized" }, { status: 403 });
     }
 
-    if (url.pathname.startsWith("/assets/")) {
-      return fetchHashedAsset(request, env);
-    }
-
-    return env.ASSETS.fetch(request);
+    return spaDocument(request, env);
   },
 
   // Non-persisted artifacts are cleaned up natively (KV expirationTtl + an

@@ -6,16 +6,12 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-08-01",
   "compatibility_flags": ["nodejs_compat"],
-  // Favicons live in frontend/public (committed) and Vite copies them into
-  // public/ at build time. Tests run before build:frontend, so point the
-  // assets binding at the source directory rather than the gitignored output.
   "assets": {
-    "directory": "./frontend/public",
+    // No frontend build in tests. Favicons and _headers are the real files
+    // (symlinks); index.html and /assets/probe.txt exist only here.
+    "directory": "./test/public",
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
-    // Same allowlist as wrangler.jsonc and infra/main.tf. A path left off
-    // this list is served as index.html and never reaches the Worker.
-    "run_worker_first": ["/", "/index.html", "/api/*", "/artifact/*", "/assets/*"]
+    "not_found_handling": "none"
   },
   "r2_buckets": [{ "binding": "ARTIFACTS", "bucket_name": "poit-artifacts-test" }],
   "kv_namespaces": [{ "binding": "METADATA", "id": "test-metadata" }],

@@ -1,17 +1,12 @@
-import { createExecutionContext, env, waitOnExecutionContext } from "cloudflare:test";
+import { env } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
-import worker from "../src/index";
 
 const ORIGIN = "https://poit.example.com";
 
-// Requests are unauthenticated on purpose. Only "/" and "/index.html" go
-// through requireAuth; icon paths must reach the assets binding instead of
-// that 403, and must not be rewritten into the SPA's HTML.
+// Production serves these before the Worker. vitest's SELF calls the Worker
+// directly, so the check is the asset binding, including _headers.
 async function getIcon(path: string): Promise<{ contentType: string | null; body: Uint8Array; status: number }> {
-  const request = new Request(`${ORIGIN}${path}`);
-  const ctx = createExecutionContext();
-  const response = await worker.fetch(request, env, ctx);
-  await waitOnExecutionContext(ctx);
+  const response = await env.ASSETS.fetch(new Request(`${ORIGIN}${path}`));
   return {
     status: response.status,
     contentType: response.headers.get("content-type"),
