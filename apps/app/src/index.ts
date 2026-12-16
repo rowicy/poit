@@ -100,7 +100,8 @@ function purgeArtifactCaches(ctx: ExecutionContext, origin: string, id: string):
 }
 
 const RAW_TEXT_CONTENT_TYPES: Record<ArtifactMeta["mime"], string> = {
-  md: "text/markdown; charset=utf-8",
+  // Some clients refuse to fetch text/markdown. The body stays the markdown source.
+  md: "text/plain; charset=utf-8",
   html: "text/html; charset=utf-8",
   txt: "text/plain; charset=utf-8",
 };
