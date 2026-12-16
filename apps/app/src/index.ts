@@ -86,12 +86,12 @@ function jsonCacheKey(origin: string, id: string): Request {
 // /artifact/<id>/raw and /artifact/raw/<id> are aliases for the same
 // handler/response, so they share one cache entry.
 //
-// The "v2" suffix abandons every entry cached before RAW_SAFETY_HEADERS
-// existed: those were stored with s-maxage=31536000, so without a new key
-// an edge could keep serving a header-less html artifact for a year. Bump
-// it again if the headers below ever change.
+// The "v3" suffix abandons every entry cached under an older key. Those were
+// stored with s-maxage=31536000, so without a new key an edge could keep
+// serving the previous headers (missing safety headers, then markdown as
+// text/markdown) for a year. Bump it again if the headers below ever change.
 function rawTextCacheKey(origin: string, id: string): Request {
-  return new Request(`${origin}/artifact/raw/${id}?v2`);
+  return new Request(`${origin}/artifact/raw/${id}?v3`);
 }
 
 function purgeArtifactCaches(ctx: ExecutionContext, origin: string, id: string): void {
