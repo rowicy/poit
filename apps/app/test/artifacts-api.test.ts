@@ -231,7 +231,7 @@ describe("poit API security", () => {
       const res = await authed("alice@example.com", "/artifact/raw/alice-rawtext-private-1");
       expect(res.status).toBe(200);
       expect(await res.text()).toBe("# secret");
-      expect(res.headers.get("content-type")).toContain("text/markdown");
+      expect(res.headers.get("content-type")).toBe("text/plain; charset=utf-8");
     });
 
     it("a different authenticated user cannot read another user's private raw content", async () => {
