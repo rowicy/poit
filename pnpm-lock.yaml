@@ -6,7 +6,7 @@ settings:
 
 patchedDependencies:
   '@libraz/suzume@0.10.1':
-    hash: cf0d5e721bc1ae48a5214961ad5fd016a9ff1dc7847ecd1befee35613a1f9298
+    hash: d8e7ed3704310d636bf905ed157c51616dba8f5bc57f0be22495daa61221adc5
     path: patches/@libraz__suzume@0.10.1.patch
 
 importers:
@@ -17,7 +17,7 @@ importers:
     dependencies:
       '@libraz/suzume':
         specifier: 0.10.1
-        version: 0.10.1(patch_hash=cf0d5e721bc1ae48a5214961ad5fd016a9ff1dc7847ecd1befee35613a1f9298)
+        version: 0.10.1(patch_hash=d8e7ed3704310d636bf905ed157c51616dba8f5bc57f0be22495daa61221adc5)
     devDependencies:
       '@cloudflare/vitest-pool-workers':
         specifier: ^0.22.0
@@ -2052,7 +2052,7 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@libraz/suzume@0.10.1(patch_hash=cf0d5e721bc1ae48a5214961ad5fd016a9ff1dc7847ecd1befee35613a1f9298)': {}
+  '@libraz/suzume@0.10.1(patch_hash=d8e7ed3704310d636bf905ed157c51616dba8f5bc57f0be22495daa61221adc5)': {}
 
   '@mermaid-js/parser@1.2.1':
     dependencies:

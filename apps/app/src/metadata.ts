@@ -208,8 +208,15 @@ export async function extractInfo(mime: ArtifactMime, content: string): Promise<
   const info =
     mime === "md" ? extractMarkdownInfo(content) : mime === "html" ? await extractHtmlInfo(content) : extractTextInfo(content);
   if (!info.title) {
-    const keywords = await frequentNounTitle(mime, content);
-    if (keywords) info.title = fitKeywordTitle(keywords);
+    // Title generation is best-effort. Suzume init can fail in the production
+    // Workers bundle; a thrown error here used to abort POST/PUT with 500
+    // before the artifact was stored. Keep the filename/id fallback instead.
+    try {
+      const keywords = await frequentNounTitle(mime, content);
+      if (keywords) info.title = fitKeywordTitle(keywords);
+    } catch {
+      // Leave title unset.
+    }
   }
   return info;
 }

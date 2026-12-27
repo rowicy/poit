@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit",
     "typecheck:frontend": "tsc --noEmit -p frontend/tsconfig.json",
     "test": "vitest run",
+    "test:bundle": "vitest run --config vitest.bundle.config.ts",
     "test:frontend": "vitest run --config frontend/vitest.config.ts"
   },
   "devDependencies": {
