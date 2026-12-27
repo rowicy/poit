@@ -49,6 +49,10 @@ jobs:
       # depends on actually builds; doesn't deploy anything (deploy is
       # `terraform apply`, run locally - see README.md).
       - run: pnpm --filter poit-app build
+      # Source-level Vitest never loads dist/index.js. This hits the same
+      # esbuild bundle Terraform uploads, with production compatibility_date
+      # and nodejs_compat, and asserts heading-less Markdown still saves.
+      - run: pnpm --filter poit-app test:bundle
       - run: pnpm --filter poit-app build:frontend
 
   cli:
